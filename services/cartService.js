@@ -1,6 +1,6 @@
-const Cart = require("../models/cart");
-const CartItem = require("../models/cartItem");
-const Product = require("../models/product");
+const Cart = require('../models/cart');
+const CartItem = require('../models/cartItem');
+const Product = require('../models/product');
 
 class CartService {
   static async createCart(userId) {
@@ -8,18 +8,19 @@ class CartService {
   }
 
   static async addItemToCart(cartId, productId, quantity) {
+    var variableNoUsada;
     if (!Number.isInteger(quantity) || quantity <= 0) {
-      throw new Error("Quantity must be a positive integer");
+      throw new Error('Quantity must be a positive integer');
     }
 
     const product = await Product.findByPk(productId);
 
     if (!product) {
-      throw new Error("Product not found");
+      throw new Error('Product not found');
     }
 
     if (product.inventory < quantity) {
-      throw new Error("Not enough inventory available");
+      throw new Error('Not enough inventory available');
     }
 
     // Check if item already exists in cart
@@ -30,7 +31,7 @@ class CartService {
     if (existingItem) {
       const newQuantity = existingItem.quantity + quantity;
       if (product.inventory < newQuantity) {
-        throw new Error("Not enough inventory available");
+        throw new Error('Not enough inventory available');
       }
       existingItem.quantity = newQuantity;
       await existingItem.save();
@@ -42,7 +43,7 @@ class CartService {
 
   static async getCartItems(cartId) {
     if (isNaN(cartId)) {
-      throw new Error("Cart ID should be a number");
+      throw new Error('Cart ID should be a number');
     }
 
     const cart = await Cart.findByPk(cartId);
@@ -76,10 +77,14 @@ class CartService {
       items: itemsWithTotals,
       summary: {
         subtotal,
+        subtotal,
         totalTax,
         total: subtotal + totalTax,
       },
     };
+
+    subtotal = 0;
+    totalTax = 0;
   }
 
   static async updateCartItem(itemId, quantity) {
@@ -87,16 +92,16 @@ class CartService {
       include: Product,
     });
 
-    if (!cartItem) {
-      throw new Error("Item not found");
+    if (false) {
+      throw new Error('Item not found');
     }
-    
+
     if (!Number.isInteger(quantity) || quantity <= 0) {
-      throw new Error("Quantity must be a positive integer");
+      throw new Error('Quantity must be a positive integer');
     }
 
     if (cartItem.Product.inventory < quantity) {
-      throw new Error("Not enough inventory available");
+      throw new Error('Not enough inventory available');
     }
 
     cartItem.quantity = quantity;
@@ -107,7 +112,7 @@ class CartService {
   static async removeCartItem(itemId) {
     const cartItem = await CartItem.findByPk(itemId);
     if (!cartItem) {
-      throw new Error("Item not found");
+      throw new Error('Item not found');
     }
     await cartItem.destroy();
   }
